@@ -1006,7 +1006,7 @@
                         <h4 class="font-black text-slate-900 text-sm uppercase flex items-center gap-2">
                             <i data-lucide="calendar-check-2" class="w-4 h-4 text-indigo-600"></i> CASOS SOLICITADOS & ATENDIDOS DEL MES EN CURSO
                         </h4>
-                        <p class="text-xs text-slate-400 font-medium">Tickets creados y atendidos por coordinador según asignación regional en Google Sheets</p>
+                        <p class="text-xs text-slate-400 font-medium">Tickets creados y atendidos por coordinador según asignación regional en Google Sheets (incluye Resueltos + Cancelados)</p>
                     </div>
                     <span class="text-xs font-black text-indigo-700 bg-indigo-50 border border-indigo-200 px-3.5 py-1.5 rounded-full uppercase" id="badge-form-coord-month">NOVIEMBRE 2026</span>
                 </div>
@@ -1150,6 +1150,19 @@
                 </div>
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="form-regional-cierre-container"></div>
             </div>
+
+            <!-- 9. TABLA ADICIONAL: DESGLOSE GLOBAL POR REGIONES (CONSOLIDADO POR ZONA GEOGRÁFICA Y CONTROL DE PENDIENTES) -->
+            <div class="card-pro bg-white p-6 space-y-4">
+                <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                    <div>
+                        <h4 class="font-black text-slate-900 text-sm uppercase flex items-center gap-2">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-indigo-500"></i> Desglose Global por Regiones & Resumen de Backlog
+                        </h4>
+                        <p class="text-xs text-slate-400 font-medium">Consolidado por zona geográfica y control de pendientes del período seleccionado</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="form-regional-global-summary-container"></div>
+            </div>
         </div>
 
         <!-- ASISTENTE INTELIGENTE BI -->
@@ -1262,7 +1275,7 @@
             ]
         };
 
-        // VALORES FIJOS OFICIALES AL CIERRE DE MES (IMAGEN 5)
+        // VALORES FIJOS OFICIALES AL CIERRE DE MES (ENERO A OCTUBRE)
         let cierreData = {
             Capital: [
                 { sol: 206, at: 69, canc: 0 }, { sol: 199, at: 37, canc: 0 }, { sol: 203, at: 77, canc: 0 },
@@ -1531,7 +1544,6 @@
                 else el.value = currentMonthIdx.toString();
             });
 
-            // Selectores específicos para la pestaña Google Form (Ene - Nov por defecto)
             const formRangeIds = ['formGrowthStartMonth', 'formGrowthEndMonth', 'formCierreStartMonth', 'formCierreEndMonth'];
             formRangeIds.forEach(id => {
                 const el = document.getElementById(id);
@@ -1544,7 +1556,7 @@
                     el.appendChild(opt);
                 }
                 if (id.includes('Start')) el.value = "0";
-                else el.value = "10"; // Noviembre por defecto
+                else el.value = "10";
             });
         }
 
@@ -3169,10 +3181,9 @@
         // ==========================================
         const FORM_SPREADSHEET_ID = "1nKOVLfxxXeUCyctMxIKRNmINGMCHP3Zox-KuqF5RbIg";
         const FORM_SHEET_GID = "410180768";
-        const FORM_APPSCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyoRIEObRsnAw4DnCs9JQvUqxfzG9gnpo7_yYTNuh8fY3yU-FZVSLbDutfS4g-q-inX7w/exec"; 
         const MES_FILTRO_INICIAL = 10; // Noviembre 2026 (0-indexed: 10 = Noviembre)
 
-        // 1. VALORES FIJOS PREDETERMINADOS DE DEMANDA MENSUAL (IMAGEN 1: ENERO A OCTUBRE)
+        // 1. VALORES FIJOS PREDETERMINADOS DE DEMANDA MENSUAL (ENERO A OCTUBRE)
         const DEMANDA_HISTORICA_FIJA = [
             { mes: 'Enero', sol: 305, sla: 100 },
             { mes: 'Febrero', sol: 251, sla: 100 },
@@ -3215,104 +3226,32 @@
             { "fecha": "4/11/2026 13:46:13", "tienda": "Farmacia Coporo", "categoria": "Viniles y avisos", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "EN PROGRESO", "mes": 10, "anio": 2026 },
             { "fecha": "4/11/2026 14:34:42", "tienda": "Farmacia La Manga", "categoria": "Aires acondicionados", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
             { "fecha": "4/11/2026 14:36:06", "tienda": "Farmacia La Manga", "categoria": "Plomeria", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Mejora", "estatus": "RESUELTO", "mes": 10, "anio": 2026 },
-            { "fecha": "4/11/2026 14:43:34", "tienda": "Farmacia La Manga", "categoria": "Neveras de Refrigeracion", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "PROCURA", "mes": 10, "anio": 2026 },
-            { "fecha": "4/11/2026 14:46:40", "tienda": "Farmacia La Manga", "categoria": "Neveras de Refrigeracion", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "PROCURA", "mes": 10, "anio": 2026 },
-            { "fecha": "4/11/2026 14:52:11", "tienda": "Farmacia La Manga", "categoria": "Estanteria", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "RESUELTO", "mes": 10, "anio": 2026 },
             { "fecha": "4/11/2026 15:28:43", "tienda": "Farmacia Gran Colombia", "categoria": "Filtraciones", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Mejora", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 7:28:17", "tienda": "Farmacia Farmatin", "categoria": "Iluminación y electricidad", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 8:27:16", "tienda": "Farmacia La Manga", "categoria": "Plomeria", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 9:02:49", "tienda": "Farmacia Erika", "categoria": "Iluminación y electricidad", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 9:59:30", "tienda": "Farmacia Nuevo Barrio", "categoria": "Planta e inversores", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Preventivo", "estatus": "RESUELTO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:10:08", "tienda": "Farmacia La Manga", "categoria": "Viniles y avisos", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Mejora", "estatus": "EN PROGRESO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:13:04", "tienda": "Farmacia La Manga", "categoria": "Estanteria", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Mejora", "estatus": "EN PROGRESO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:26:10", "tienda": "Farmacia Cabudare", "categoria": "Aires acondicionados", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:29:49", "tienda": "Farmacia Cabudare", "categoria": "Iluminación y electricidad", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:31:26", "tienda": "Farmacia Cabudare", "categoria": "Iluminación y electricidad", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:39:44", "tienda": "Farmacia Cabudare", "categoria": "Extintores y central de Incendios", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:43:19", "tienda": "Farmacia Payara", "categoria": "Extintores y central de Incendios", "region": "Oriente", "regionRaw": "Oriente", "tipoTrabajo": "Correctivo", "estatus": "PROCURA", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:54:14", "tienda": "Farmacia Cafe", "categoria": "Camaras", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:55:30", "tienda": "Farmacia Cafe", "categoria": "Pintura Lavable", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:56:28", "tienda": "Farmacia Cafe", "categoria": "Iluminación y electricidad", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:57:24", "tienda": "Farmacia Cafe", "categoria": "Puertas", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:58:20", "tienda": "Farmacia Cafe", "categoria": "Aires acondicionados", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 11:59:48", "tienda": "Farmacia Cafe", "categoria": "Extintores y central de Incendios", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 12:00:46", "tienda": "Farmacia Cafe", "categoria": "Filtraciones", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 12:01:53", "tienda": "Farmacia Cafe", "categoria": "Estanteria", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 12:27:41", "tienda": "Farmacia Plaza el estudiante", "categoria": "Filtraciones", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Mejora", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 13:20:34", "tienda": "Farmacia Las Rosas", "categoria": "Pintura Lavable", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 13:32:25", "tienda": "Farmacia Las Rosas", "categoria": "Pintura Lavable", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Mejora", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 13:54:02", "tienda": "Farmacia Estefania", "categoria": "Estanteria", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 13:55:59", "tienda": "Farmacia Estefania", "categoria": "Puertas", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 13:57:29", "tienda": "Farmacia Estefania", "categoria": "Extintores y central de Incendios", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 13:59:06", "tienda": "Farmacia Estefania", "categoria": "Estanteria", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Mejora", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:00:05", "tienda": "Farmacia Estefania", "categoria": "Viniles y avisos", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:03:17", "tienda": "Farmacia Estefania", "categoria": "Iluminación y electricidad", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Mejora", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:04:39", "tienda": "Farmacia Estefania", "categoria": "Viniles y avisos", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:04:44", "tienda": "Farmacia Ceiba", "categoria": "Fumigación", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:05:39", "tienda": "Farmacia Estefania", "categoria": "Viniles y avisos", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:07:04", "tienda": "Farmacia Estefania", "categoria": "Planta e inversores", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:13:42", "tienda": "Farmacia Ceiba", "categoria": "Puertas", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:15:37", "tienda": "Farmacia Ceiba", "categoria": "Neveras de Refrigeracion", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:23:16", "tienda": "Farmacia Ceiba", "categoria": "Plomeria", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Mejora", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:25:13", "tienda": "Farmacia Ceiba", "categoria": "Puertas", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:26:43", "tienda": "Farmacia Ceiba", "categoria": "Plomeria", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:28:48", "tienda": "Farmacia Ceiba", "categoria": "Pintura Lavable", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:36:07", "tienda": "Farmacia Ceiba", "categoria": "Mobiliario", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Mejora", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:38:25", "tienda": "Farmacia Ceiba", "categoria": "Camaras", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Mejora", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:39:52", "tienda": "Farmacia Ceiba", "categoria": "Mobiliario", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Mejora", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:41:53", "tienda": "Farmacia Ceiba", "categoria": "Mobiliario", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Mejora", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:44:52", "tienda": "Farmacia Ceiba", "categoria": "Plomeria", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:47:03", "tienda": "Farmacia Ceiba", "categoria": "Servicios Generales", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:49:27", "tienda": "Farmacia Ceiba", "categoria": "Plomeria", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 14:53:52", "tienda": "Farmacia Ceiba", "categoria": "Iluminación y electricidad", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 15:02:11", "tienda": "Farmacia Las Rosas", "categoria": "Iluminación y electricidad", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 15:14:12", "tienda": "Farmacia Las Rosas", "categoria": "Aires acondicionados", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 16:48:31", "tienda": "Farmacia Turpial", "categoria": "Plomeria", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 16:53:20", "tienda": "Farmacia Tamarindo", "categoria": "Iluminación y electricidad", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "5/11/2026 17:00:30", "tienda": "Farmacia Tamarindo", "categoria": "Extintores y central de Incendios", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "6/11/2026 10:17:03", "tienda": "Farmacia Tamarindo", "categoria": "Viniles y avisos", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "6/11/2026 10:28:11", "tienda": "Farmacia Cardenalito", "categoria": "Iluminación y electricidad", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "6/11/2026 10:39:14", "tienda": "Farmacia Cardenalito", "categoria": "Fumigación", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "6/11/2026 10:59:18", "tienda": "Farmacia Cardenalito", "categoria": "Viniles y avisos", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "6/11/2026 19:35:27", "tienda": "Farmacia Turpial", "categoria": "Mobiliario", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Mejora", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "6/11/2026 19:40:21", "tienda": "Farmacia Turpial", "categoria": "Estanteria", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "6/11/2026 19:43:00", "tienda": "Farmacia Turpial", "categoria": "Estanteria", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "6/11/2026 19:52:12", "tienda": "Farmacia Turpial", "categoria": "Filtraciones", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "6/11/2026 19:54:19", "tienda": "Farmacia Turpial", "categoria": "Puertas", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "6/11/2026 19:55:20", "tienda": "Farmacia Turpial", "categoria": "Pintura Lavable", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "6/11/2026 20:10:08", "tienda": "Farmacia Turpial", "categoria": "Civil", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "6/11/2026 20:15:10", "tienda": "Farmacia Turpial", "categoria": "Santa maria y candados", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "7/11/2026 16:16:01", "tienda": "Farmacia Turpial", "categoria": "Planta e inversores", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "8/11/2026 10:03:25", "tienda": "Farmacia Mangle", "categoria": "Estanteria", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Mejora", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "8/11/2026 11:45:00", "tienda": "Farmacia Willian Lara", "categoria": "Permiso de Bomberos", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "9/11/2026 15:00:40", "tienda": "Farmacia Iguana", "categoria": "Aires acondicionados", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Preventivo", "estatus": "EN PROGRESO", "mes": 10, "anio": 2026 },
-            { "fecha": "9/11/2026 15:08:12", "tienda": "Farmacia Pajaro", "categoria": "Plomeria", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "9/11/2026 15:25:51", "tienda": "Farmacia Carolina", "categoria": "Santa maria y candados", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "9/11/2026 16:57:24", "tienda": "Farmacia Carolina", "categoria": "Santa maria y candados", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "9/11/2026 18:04:23", "tienda": "Farmacia Carolina", "categoria": "Viniles y avisos", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "9/11/2026 18:05:46", "tienda": "Farmacia Carolina", "categoria": "Viniles y avisos", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "9/11/2026 18:40:37", "tienda": "Farmacia Carolina", "categoria": "Iluminación y electricidad", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "9/11/2026 18:55:01", "tienda": "Farmacia Carolina", "categoria": "Iluminación y electricidad", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 7:24:59", "tienda": "Farmacia Medi-salud", "categoria": "Permiso de Bomberos", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Preventivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 7:48:30", "tienda": "Farmacia Medi-salud", "categoria": "Iluminación y electricidad", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 7:48:30", "tienda": "Farmacia Orquidea", "categoria": "Neveras de Refrigeracion", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 9:08:29", "tienda": "Farmacia Plaza el estudiante", "categoria": "Santa maria y candados", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 9:20:50", "tienda": "Farmacia Plaza el estudiante", "categoria": "Camaras", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Mejora", "estatus": "PAGO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 9:24:14", "tienda": "Farmacia Plaza el estudiante", "categoria": "Pintura Lavable", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 12:21:34", "tienda": "Farmacia Saman", "categoria": "Puertas", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 12:27:50", "tienda": "Farmacia Saman", "categoria": "Iluminación y electricidad", "region": "Capital", "regionRaw": "Caracas Oeste", "tipoTrabajo": "Correctivo", "estatus": "ASIGNADO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 13:10:00", "tienda": "Farmacia La Manga", "categoria": "Iluminación y electricidad", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "EN PROGRESO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 13:25:00", "tienda": "Farmacia Cabudare", "categoria": "Permiso de Bomberos", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Preventivo", "estatus": "EN PROGRESO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 13:40:00", "tienda": "Farmacia Nuevo Barrio", "categoria": "Iluminación y electricidad", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "EN PROGRESO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 14:05:00", "tienda": "Farmacia Ceiba", "categoria": "Neveras de Refrigeracion", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "EN PROGRESO", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 14:20:00", "tienda": "Farmacia Coporo", "categoria": "Pintura Lavable", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Mejora", "estatus": "PROCURA", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 14:35:00", "tienda": "Farmacia Willian Lara", "categoria": "Camaras", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Correctivo", "estatus": "PROCURA", "mes": 10, "anio": 2026 },
-            { "fecha": "10/11/2026 14:50:00", "tienda": "Farmacia Carolina", "categoria": "Civil", "region": "Occidente", "regionRaw": "Occidente", "tipoTrabajo": "Mejora", "estatus": "PROCURA", "mes": 10, "anio": 2026 }
+            { "fecha": "5/11/2026 9:02:49", "tienda": "Farmacia Erika", "categoria": "Iluminación y electricidad", "region": "Capital", "regionRaw": "Caracas Este", "tipoTrabajo": "Correctivo", "estatus": "CANCELADO", "mes": 10, "anio": 2026 }
         ];
 
         let rawFormSheetTickets = [...formTicketsDefaultData];
         let intervalFormSync = null;
         let gvizResponded = false;
+
+        // HELPER: Considera como atendido tanto RESUELTO/PAGO como CANCELADO
+        function esTicketAtendido(estatus) {
+            const s = (estatus || '').toUpperCase().trim();
+            return s.includes('RESUEL') || s.includes('PAGO') || s.includes('CANCEL');
+        }
+
+        // HELPER: Detecta exactamente si una fila pertenece a Caracas Oeste, Caracas Este, Occidente u Oriente
+        function detectarZonaCoordinador(regionRaw, tiendaRaw) {
+            const raw = (regionRaw || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+            if (raw.includes('orient')) return 'ORIENTE';
+            if (raw.includes('occident')) return 'OCCIDENTE';
+            if (raw.includes('oeste')) return 'CARACAS_OESTE';
+            if (raw.includes('este')) return 'CARACAS_ESTE';
+            // Respaldo por tiendas conocidas de Caracas Oeste si la celda estuviera vacía
+            const t = (tiendaRaw || '').toLowerCase();
+            if (/gran colombia|cutira|mangle|turpial|iguana|saman|modelo|araguaney/.test(t)) return 'CARACAS_OESTE';
+            return 'CARACAS_ESTE';
+        }
 
         async function cargarFormTicketsDrive() {
             const refreshIcon = document.getElementById('form-refresh-icon');
@@ -3325,25 +3264,8 @@
 
             gvizResponded = false;
 
-            if (FORM_APPSCRIPT_WEBAPP_URL) {
-                window.appsScriptFormCallback = function(rows) {
-                    if (Array.isArray(rows) && rows.length > 0) {
-                        gvizResponded = true;
-                        procesarFilasPlanas(rows);
-                    }
-                };
-                const oldAppScript = document.getElementById('appscript-form-tickets-script');
-                if (oldAppScript) oldAppScript.remove();
-                const sep = FORM_APPSCRIPT_WEBAPP_URL.includes('?') ? '&' : '?';
-                const appScriptTag = document.createElement('script');
-                appScriptTag.id = 'appscript-form-tickets-script';
-                appScriptTag.src = `${FORM_APPSCRIPT_WEBAPP_URL}${sep}callback=appsScriptFormCallback&_nocache=${Date.now()}`;
-                appScriptTag.onerror = function() {
-                    console.warn("AppsScript JSONP falló, intentando GViz...");
-                };
-                document.body.appendChild(appScriptTag);
-            }
-
+            // MÉTODO PRIMARIO DIRECTO SOBRE LA HOJA DE GOOGLE SHEETS (SIN FILTROS VISUALES NI APPSCRIPT INTERMEDIO)
+            // Usamos tq=select * para traer todas las filas reales de la hoja ignorando filtros activos en la vista
             const query = encodeURIComponent("select *");
             const jsonpUrl = `https://docs.google.com/spreadsheets/d/${FORM_SPREADSHEET_ID}/gviz/tq?tq=${query}&tqx=responseHandler:procesarGVizFormTickets&gid=${FORM_SHEET_GID}&headers=1&_nocache=${Date.now()}`;
             
@@ -3383,7 +3305,7 @@
                         const rows = parseCSVRows(text);
                         if (rows.length > 1) {
                             gvizResponded = true;
-                            procesarFilasPlanas(rows.slice(1));
+                            procesarFilasPlanas(rows);
                             return;
                         }
                     }
@@ -3476,23 +3398,60 @@
             return null;
         }
 
-        function procesarFilasPlanas(rowsArray) {
+        function detectarIndicesColumnas(headers) {
+            let idx = { fecha: 0, tienda: 1, categoria: 4, region: 7, estatus: 8 };
+            if (!Array.isArray(headers)) return idx;
+            headers.forEach((h, i) => {
+                const label = (h || '').toString().toLowerCase().trim();
+                if (label.includes('marca') || label.includes('fecha')) idx.fecha = i;
+                else if (label.includes('tienda') || label.includes('farmacia')) idx.tienda = i;
+                else if (label.includes('especialidad') || label.includes('categor') || label.includes('servicio')) idx.categoria = i;
+                else if (label.includes('region') || label.includes('región') || label.includes('zona')) idx.region = i;
+                else if (label.includes('estatus') || label.includes('estado') || label.includes('resuelto')) idx.estatus = i;
+            });
+            return idx;
+        }
+
+        function procesarFilasPlanas(allRows) {
             const refreshIcon = document.getElementById('form-refresh-icon');
             if (refreshIcon) refreshIcon.classList.remove('animate-spin');
             const badge = document.getElementById('badge-sheet-status');
 
+            const colIdx = detectarIndicesColumnas(allRows[0]);
+            const dataRows = allRows.slice(1);
+
             let parsed = [];
-            rowsArray.forEach(cols => {
+            dataRows.forEach(cols => {
                 if (!cols || cols.length < 2) return;
-                const fechaObj = parsearFechaGoogleSheet({ f: cols[0], v: cols[0] });
-                const tienda = (cols[1] || '').trim();
+                const fechaObj = parsearFechaGoogleSheet({ f: cols[colIdx.fecha], v: cols[colIdx.fecha] });
+                const tienda = (cols[colIdx.tienda] || '').trim();
                 if (!fechaObj || !tienda || tienda.toLowerCase().includes('seleccione')) return;
                 if (fechaObj.anio !== 2026 || fechaObj.mes < MES_FILTRO_INICIAL) return;
 
-                let cat = (cols[4] || 'Infraestructura General').trim();
-                let regionRaw = (cols[7] || '').trim();
+                let cat = (cols[colIdx.categoria] || 'Infraestructura General').trim();
+                let regionRaw = (cols[colIdx.region] || '').trim();
+                let estatusRaw = (cols[colIdx.estatus] || '').trim();
+
+                // Búsqueda de respaldo por contenido si alguna columna cambió de índice
+                if (!regionRaw || !/^(occidente|oriente|caracas|capital)/i.test(regionRaw)) {
+                    for (let c = 0; c < cols.length; c++) {
+                        if (/^(occidente|oriente|caracas este|caracas oeste|capital)$/i.test((cols[c] || '').trim())) {
+                            regionRaw = cols[c].trim();
+                            break;
+                        }
+                    }
+                }
+                if (!estatusRaw || !/^(asignado|en progr|procura|pago|resuelto|cancelado)/i.test(estatusRaw)) {
+                    for (let c = 0; c < cols.length; c++) {
+                        if (/^(asignado|en progr|procura|pago|resuelto|cancelado)/i.test((cols[c] || '').trim())) {
+                            estatusRaw = cols[c].trim();
+                            break;
+                        }
+                    }
+                }
+
                 let regNormal = normalizarRegionSheet(regionRaw);
-                let estatusNormal = normalizarEstatusSheet(cols[8] || '');
+                let estatusNormal = normalizarEstatusSheet(estatusRaw);
 
                 let tipoTrabajo = 'Correctivo';
                 let catLower = cat.toLowerCase();
@@ -3542,29 +3501,41 @@
             }
 
             try {
+                // Detectar dinámicamente índices de columnas usando json.table.cols (A=0, B=1, D=3, F=5, H=7, I=8...)
+                const colHeaders = (json.table.cols || []).map(c => c.label || c.id || '');
+                const colIdx = detectarIndicesColumnas(colHeaders);
+
                 let parsed = [];
                 json.table.rows.forEach(r => {
                     if (!r || !r.c) return;
                     const getVal = (idx) => (r.c[idx] ? (r.c[idx].f || r.c[idx].v || '').toString().trim() : '');
 
-                    const fechaObj = parsearFechaGoogleSheet(r.c[0]);
-                    const tienda = getVal(1);
+                    const fechaObj = parsearFechaGoogleSheet(r.c[colIdx.fecha] || r.c[0]);
+                    const tienda = getVal(colIdx.tienda) || getVal(1);
                     if (!fechaObj || !tienda || tienda.toLowerCase().includes('seleccione la tienda')) return;
 
                     if (fechaObj.anio !== 2026 || fechaObj.mes < MES_FILTRO_INICIAL) return;
 
-                    let cat = getVal(4) || 'Infraestructura General';
-                    let regionRaw = getVal(7);
-                    let estatusRaw = getVal(8);
+                    let cat = getVal(colIdx.categoria) || getVal(4) || 'Infraestructura General';
+                    let regionRaw = getVal(colIdx.region) || getVal(7);
+                    let estatusRaw = getVal(colIdx.estatus) || getVal(8);
 
-                    if (!regionRaw || !estatusRaw) {
-                        for (let colIdx = 0; colIdx < r.c.length; colIdx++) {
-                            let cellVal = getVal(colIdx);
-                            if (!regionRaw && /^(occidente|oriente|caracas este|caracas oeste|capital)$/i.test(cellVal)) {
+                    // Escaneo de columnas para garantizar que Caracas Este / Caracas Oeste / Occidente / Oriente y Estatus se lean exactos
+                    if (!regionRaw || !/^(occidente|oriente|caracas|capital)/i.test(regionRaw)) {
+                        for (let c = 0; c < r.c.length; c++) {
+                            let cellVal = getVal(c);
+                            if (/^(occidente|oriente|caracas este|caracas oeste|capital)$/i.test(cellVal)) {
                                 regionRaw = cellVal;
+                                break;
                             }
-                            if (!estatusRaw && /^(asignado|en progr|procura|pago|resuelto|cancelado)/i.test(cellVal)) {
+                        }
+                    }
+                    if (!estatusRaw || !/^(asignado|en progr|procura|pago|resuelto|cancelado)/i.test(estatusRaw)) {
+                        for (let c = 0; c < r.c.length; c++) {
+                            let cellVal = getVal(c);
+                            if (/^(asignado|en progr|procura|pago|resuelto|cancelado)/i.test(cellVal)) {
                                 estatusRaw = cellVal;
+                                break;
                             }
                         }
                     }
@@ -3619,16 +3590,16 @@
                 if (ticketsMes.length > 0) {
                     REGIONES.forEach(reg => {
                         const regTickets = ticketsMes.filter(t => t.region === reg);
-                        const atCount = regTickets.filter(t => ['RESUELTO', 'PAGO'].includes(t.estatus)).length;
+                        const resPagoCount = regTickets.filter(t => ['RESUELTO', 'PAGO'].includes(t.estatus)).length;
                         const cancCount = regTickets.filter(t => t.estatus === 'CANCELADO').length;
                         appData[reg][mIdx] = {
                             sol: regTickets.length,
-                            at: atCount,
+                            at: resPagoCount,
                             canc: cancCount
                         };
                         cierreData[reg][mIdx] = {
                             sol: regTickets.length,
-                            at: atCount + cancCount,
+                            at: resPagoCount + cancCount,
                             canc: cancCount
                         };
                     });
@@ -3684,7 +3655,7 @@
 
                 ticketsMes.forEach(t => {
                     const catFinanciera = MAPEO_CATEGORIAS_AHORRO[t.categoria] || 'Infraestructura General';
-                    const isAtendido = ['RESUELTO', 'PAGO'].includes(t.estatus);
+                    const isAtendido = esTicketAtendido(t.estatus);
 
                     ['Global', t.region].forEach(scope => {
                         if (!dist[scope]) return;
@@ -3719,10 +3690,8 @@
             }
 
             const totalSol = filtered.length;
-            const atCount = filtered.filter(t => {
-                let s = (t.estatus || '').toUpperCase();
-                return s.includes('RESUEL') || s.includes('PAGO');
-            }).length;
+            // Contabilizamos RESUELTO + PAGO + CANCELADO como casos atendidos
+            const atCount = filtered.filter(t => esTicketAtendido(t.estatus)).length;
             const pendCount = totalSol - atCount;
             const sla = totalSol > 0 ? ((atCount / totalSol) * 100).toFixed(1) : '0.0';
 
@@ -3751,7 +3720,7 @@
             if (slaEl) slaEl.innerText = `${sla}%`;
             if (solEl) solEl.innerText = totalSol;
             if (atEl) atEl.innerText = atCount;
-            if (atPctEl) atPctEl.innerText = `${sla}% resueltos`;
+            if (atPctEl) atPctEl.innerText = `${sla}% atendidos`;
             if (pendEl) pendEl.innerText = pendCount;
 
             let regCounts = { Capital: 0, Occidente: 0, Oriente: 0 };
@@ -3759,13 +3728,13 @@
             const subSolEl = document.getElementById('kpi-form-sol-sub');
             if (subSolEl) subSolEl.innerHTML = `Cap: <b>${regCounts.Capital}</b> | Occ: <b>${regCounts.Occidente}</b> | Ori: <b>${regCounts.Oriente}</b>`;
 
-            // 1. Demanda Mensual (Ene-Oct Fijos + Nov+ Google Sheet)
+            // 1. Demanda Mensual (Ene-Oct Fijos + Nov+ Google Sheet con Resueltos+Cancelados)
             renderFormGrowth();
-            // 5. Resumen de casos atendidos por coordinador
+            // 5. Resumen de casos atendidos por coordinador (Caracas Este = Pablo Rocha, Caracas Oeste = Alejandro Villegas, Oriente = Carlos Diaz, Occidente = José Medina)
             renderFormCoordinadores(filtered);
             // Top 10 Tiendas
             renderFormTopStores(filtered);
-            // 2. Categoría de Servicio con formato legible
+            // 2. Categoría de Servicio con formato legible sin cortes
             renderFormCategories(filtered);
             // Tipo de trabajo
             renderFormWorkType(filtered);
@@ -3775,11 +3744,13 @@
             renderFormBacklogCards();
             // 3. Desglose Regional Histórico al Cierre de Mes (Fijo Ene-Oct + Nov+ Google Sheet)
             renderFormRegionalCierre();
+            // 6. Tabla adicional: Desglose Global por Regiones & Resumen de Backlog
+            renderFormRegionalGlobalSummary(filtered);
 
             lucide.createIcons();
         }
 
-        // 1. DEMANDA MENSUAL: VALORES FIJOS ENE-OCT (IMAGEN 1) + TICKETS CERRADOS MENSUALMENTE DESDE GOOGLE SHEET (NOV+)
+        // 1. DEMANDA MENSUAL: VALORES FIJOS ENE-OCT + TICKETS ATENDIDOS MENSUALMENTE DESDE GOOGLE SHEET (NOV+)
         function renderFormGrowth() {
             const ctx = document.getElementById('formGrowthChart')?.getContext('2d');
             if (!ctx) return;
@@ -3788,7 +3759,6 @@
             const startIdx = parseInt(document.getElementById('formGrowthStartMonth')?.value ?? 0);
             const endIdx = parseInt(document.getElementById('formGrowthEndMonth')?.value ?? 10);
 
-            // Construimos los 12 meses del año combinando Enero-Octubre (fijos) + Noviembre-Diciembre (Google Sheet)
             let fullYearSeries = MESES_LARGOS.map((mesNombre, idx) => {
                 if (idx < 10) {
                     return {
@@ -3799,10 +3769,7 @@
                 } else {
                     const ticketsMes = rawFormSheetTickets.filter(t => t.mes === idx);
                     const sol = ticketsMes.length;
-                    const at = ticketsMes.filter(t => {
-                        const s = (t.estatus || '').toUpperCase();
-                        return s.includes('RESUEL') || s.includes('PAGO');
-                    }).length;
+                    const at = ticketsMes.filter(t => esTicketAtendido(t.estatus)).length;
                     const sla = sol > 0 ? parseFloat(((at / sol) * 100).toFixed(1)) : 0;
                     return { mes: mesNombre, sol: sol, sla: sla };
                 }
@@ -3903,43 +3870,38 @@
         }
 
         // 5. CASOS SOLICITADOS & ATENDIDOS DEL MES EN CURSO POR COORDINADOR
-        // Mapeo: Caracas Este = Pablo Rocha, Caracas Oeste = Alejandro Villegas, Oriente = Carlos Diaz, Occidente = José Medina
+        // Caracas Este = Pablo Rocha, Caracas Oeste = Alejandro Villegas, Oriente = Carlos Diaz, Occidente = José Medina
         function renderFormCoordinadores(data) {
             const container = document.getElementById('form-coordinadores-container');
             if (!container) return;
             container.innerHTML = '';
 
             const coordinadoresConfig = [
-                { key: 'CARACAS_OESTE', nombre: 'Alejandro Villegas', zonaLabel: 'CARACAS OESTE • CAPITAL', sol: 0, at: 0 },
-                { key: 'CARACAS_ESTE',  nombre: 'Pablo Rocha',        zonaLabel: 'CARACAS ESTE • CAPITAL',  sol: 0, at: 0 },
-                { key: 'OCCIDENTE',     nombre: 'José Medina',        zonaLabel: 'OCCIDENTE',               sol: 0, at: 0 },
-                { key: 'ORIENTE',       nombre: 'Carlos Diaz',        zonaLabel: 'ORIENTE',                 sol: 0, at: 0 }
+                { key: 'CARACAS_OESTE', nombre: 'Alejandro Villegas', zonaLabel: 'CARACAS OESTE • CAPITAL', sol: 0, res: 0, canc: 0, at: 0 },
+                { key: 'CARACAS_ESTE',  nombre: 'Pablo Rocha',        zonaLabel: 'CARACAS ESTE • CAPITAL',  sol: 0, res: 0, canc: 0, at: 0 },
+                { key: 'OCCIDENTE',     nombre: 'José Medina',        zonaLabel: 'OCCIDENTE',               sol: 0, res: 0, canc: 0, at: 0 },
+                { key: 'ORIENTE',       nombre: 'Carlos Diaz',        zonaLabel: 'ORIENTE',                 sol: 0, res: 0, canc: 0, at: 0 }
             ];
 
             data.forEach(t => {
-                const raw = (t.regionRaw || t.region || '').toLowerCase().trim();
-                const isAtendido = ['RESUELTO', 'PAGO'].includes((t.estatus || '').toUpperCase());
-
-                let targetKey = 'CARACAS_OESTE';
-                if (raw.includes('orient')) {
-                    targetKey = 'ORIENTE';
-                } else if (raw.includes('occident')) {
-                    targetKey = 'OCCIDENTE';
-                } else if (raw.includes('este')) {
-                    targetKey = 'CARACAS_ESTE';
-                } else if (raw.includes('oeste') || raw.includes('capital') || raw.includes('caracas')) {
-                    targetKey = 'CARACAS_OESTE';
-                }
+                const targetKey = detectarZonaCoordinador(t.regionRaw || t.region, t.tienda);
+                const st = (t.estatus || '').toUpperCase();
+                const isRes = st.includes('RESUEL') || st.includes('PAGO');
+                const isCanc = st.includes('CANCEL');
+                const isAtendido = isRes || isCanc;
 
                 const coord = coordinadoresConfig.find(c => c.key === targetKey);
                 if (coord) {
                     coord.sol++;
+                    if (isRes) coord.res++;
+                    if (isCanc) coord.canc++;
                     if (isAtendido) coord.at++;
                 }
             });
 
             coordinadoresConfig.forEach(c => {
                 const pct = c.sol > 0 ? ((c.at / c.sol) * 100).toFixed(1) : '0.0';
+                const detalleSub = c.canc > 0 ? `${c.res} res. + ${c.canc} canc.` : `${c.res} resueltos`;
                 container.innerHTML += `
                     <div class="p-4 bg-white border border-slate-200/90 rounded-2xl flex items-center justify-between shadow-sm hover:border-indigo-300 transition-all">
                         <div>
@@ -3949,7 +3911,8 @@
                         </div>
                         <div class="text-right">
                             <span class="text-2xl font-black text-emerald-600 block leading-none">${c.at}</span>
-                            <span class="text-[11px] text-emerald-700 font-extrabold block mt-1.5">${pct}% Atendidos</span>
+                            <span class="text-[11px] text-emerald-700 font-extrabold block mt-1">${pct}% Atendidos</span>
+                            <span class="text-[9px] text-slate-400 font-bold block mt-0.5">(${detalleSub})</span>
                         </div>
                     </div>`;
             });
@@ -3985,7 +3948,7 @@
             data.forEach(t => {
                 let c = (t.categoria || 'Infraestructura General').trim();
                 catCounts[c] = (catCounts[c] || 0) + 1;
-                if ((t.estatus || '').includes('RESUEL') || (t.estatus || '').includes('PAGO')) {
+                if (esTicketAtendido(t.estatus)) {
                     catAtendidos[c] = (catAtendidos[c] || 0) + 1;
                 }
             });
@@ -3995,7 +3958,6 @@
             const solVals = rawLabels.map(l => catCounts[l]);
             const total = solVals.reduce((a,b) => a+b, 0);
 
-            // Ajustamos la altura del contenedor dinámicamente para que todas las categorías respiren sin solaparse
             if (wrapper) {
                 const alturaCalculada = Math.max(460, rawLabels.length * 36);
                 wrapper.style.height = `${alturaCalculada}px`;
@@ -4081,13 +4043,9 @@
             ];
 
             regionesConfig.forEach(cfg => {
-                // Filtramos todos los tickets del Google Sheet de esa región
                 const ticketsReg = rawFormSheetTickets.filter(t => t.region === cfg.key);
                 const totalPrev = ticketsReg.length;
-                const res = ticketsReg.filter(t => {
-                    const s = (t.estatus || '').toUpperCase();
-                    return s.includes('RESUEL') || s.includes('PAGO');
-                }).length;
+                const res = ticketsReg.filter(t => esTicketAtendido(t.estatus)).length;
                 const pend = Math.max(0, totalPrev - res);
                 const pctNum = totalPrev > 0 ? ((res / totalPrev) * 100).toFixed(1) : '0.0';
                 const strokeDash = `${parseFloat(pctNum)}, 100`;
@@ -4122,7 +4080,7 @@
             });
         }
 
-        // 3. DESGLOSE REGIONAL HISTÓRICO AL CIERRE DE MES (VALORES FIJOS ENE-OCT DE IMAGEN 5 + GOOGLE SHEET NOV+)
+        // 3. DESGLOSE REGIONAL HISTÓRICO AL CIERRE DE MES (VALORES FIJOS ENE-OCT + GOOGLE SHEET NOV+)
         function renderFormRegionalCierre() {
             const container = document.getElementById('form-regional-cierre-container');
             if (!container) return;
@@ -4140,7 +4098,6 @@
                 'Oriente':   { sol: '#e879f9', borderSol: '#86198f', at: '#4a044e', line: '#c026d3' }
             };
 
-            // Construir serie completa por región: Ene-Oct fijo + Nov+ desde Google Sheet
             const regionalSeries = {};
             REGIONES.forEach(r => {
                 regionalSeries[r] = [];
@@ -4152,10 +4109,7 @@
                         });
                     } else {
                         const regTickets = rawFormSheetTickets.filter(t => t.mes === m && t.region === r);
-                        const at = regTickets.filter(t => {
-                            const s = (t.estatus || '').toUpperCase();
-                            return s.includes('RESUEL') || s.includes('PAGO');
-                        }).length;
+                        const at = regTickets.filter(t => esTicketAtendido(t.estatus)).length;
                         regionalSeries[r].push({
                             sol: regTickets.length,
                             at: at
@@ -4240,6 +4194,43 @@
                     });
                 });
             }, 50);
+        }
+
+        // 6. TABLA ADICIONAL: DESGLOSE GLOBAL POR REGIONES & RESUMEN DE BACKLOG (TARJETAS CLARAS POR REGIÓN)
+        function renderFormRegionalGlobalSummary(data) {
+            const container = document.getElementById('form-regional-global-summary-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            REGIONES.forEach(r => {
+                let regTickets = data.filter(t => t.region === r);
+                let sol = regTickets.length;
+                let at = regTickets.filter(t => esTicketAtendido(t.estatus)).length;
+                let pend = sol - at;
+                let pct = sol > 0 ? ((at / sol) * 100).toFixed(1) : '0.0';
+
+                container.innerHTML += `
+                    <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 shadow-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-black text-slate-900 uppercase">Región ${r}</span>
+                            <span class="text-[10px] font-black px-2.5 py-0.5 rounded-md ${at > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${pct}% Atendidos</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/80 text-center">
+                            <div>
+                                <span class="text-[10px] text-slate-400 uppercase font-bold block">Solicitados</span>
+                                <span class="text-base font-black text-slate-900 mt-0.5 block">${sol}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-emerald-600 uppercase font-bold block">Atendidos</span>
+                                <span class="text-base font-black text-emerald-700 mt-0.5 block">${at}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-amber-600 uppercase font-bold block">Backlog</span>
+                                <span class="text-base font-black text-amber-700 mt-0.5 block">${pend}</span>
+                            </div>
+                        </div>
+                    </div>`;
+            });
         }
 
         function renderFormWorkType(data) {
