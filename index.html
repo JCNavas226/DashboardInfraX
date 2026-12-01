@@ -962,7 +962,7 @@
                         <div class="text-2xl font-black text-slate-900 tracking-tight leading-none mt-1" id="kpi-form-at">0</div>
                     </div>
                     <div class="pt-2 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                        <span class="text-emerald-700 font-extrabold text-[10px]" id="kpi-form-at-pct">0.0% resueltos</span>
+                        <span class="text-emerald-700 font-extrabold text-[10px]" id="kpi-form-at-pct">0.0% atendidos</span>
                     </div>
                 </div>
 
@@ -1151,7 +1151,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="form-regional-cierre-container"></div>
             </div>
 
-            <!-- 9. TABLA ADICIONAL: DESGLOSE GLOBAL POR REGIONES (CONSOLIDADO POR ZONA GEOGRÁFICA Y CONTROL DE PENDIENTES) -->
+            <!-- 9. TABLA ADICIONAL: DESGLOSE GLOBAL POR REGIONES & RESUMEN DE BACKLOG -->
             <div class="card-pro bg-white p-6 space-y-4">
                 <div class="flex justify-between items-center pb-3 border-b border-slate-100">
                     <div>
@@ -3181,6 +3181,8 @@
         // ==========================================
         const FORM_SPREADSHEET_ID = "1nKOVLfxxXeUCyctMxIKRNmINGMCHP3Zox-KuqF5RbIg";
         const FORM_SHEET_GID = "410180768";
+        // Web App de Google Apps Script (necesario para leer la hoja sin bloqueo de permisos)
+        const FORM_APPSCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyoRIEObRsnAw4DnCs9JQvUqxfzG9gnpo7_yYTNuh8fY3yU-FZVSLbDutfS4g-q-inX7w/exec"; 
         const MES_FILTRO_INICIAL = 10; // Noviembre 2026 (0-indexed: 10 = Noviembre)
 
         // 1. VALORES FIJOS PREDETERMINADOS DE DEMANDA MENSUAL (ENERO A OCTUBRE)
@@ -3240,16 +3242,18 @@
             return s.includes('RESUEL') || s.includes('PAGO') || s.includes('CANCEL');
         }
 
-        // HELPER: Detecta exactamente si una fila pertenece a Caracas Oeste, Caracas Este, Occidente u Oriente
+        // HELPER: Detecta exactamente Caracas Oeste (Alejandro Villegas), Caracas Este (Pablo Rocha), Occidente (José Medina) u Oriente (Carlos Diaz)
         function detectarZonaCoordinador(regionRaw, tiendaRaw) {
             const raw = (regionRaw || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
             if (raw.includes('orient')) return 'ORIENTE';
             if (raw.includes('occident')) return 'OCCIDENTE';
             if (raw.includes('oeste')) return 'CARACAS_OESTE';
             if (raw.includes('este')) return 'CARACAS_ESTE';
-            // Respaldo por tiendas conocidas de Caracas Oeste si la celda estuviera vacía
-            const t = (tiendaRaw || '').toLowerCase();
-            if (/gran colombia|cutira|mangle|turpial|iguana|saman|modelo|araguaney/.test(t)) return 'CARACAS_OESTE';
+            // Si el Apps Script devolvió "Capital" genérico sin Este/Oeste, lo distinguimos por la tienda
+            const t = (tiendaRaw || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            if (/gran colombia|cutira|mangle|turpial|iguana|saman|modelo|araguaney|uvilla|anaconda|caraguiche|aguacate|mango|naranjo|parchita|guayaba|guanabana|cambur|platano|lechoza|fresa|mora|durazno|manzana|pera|uva|patilla|melon|piña|pina|coco/.test(t)) {
+                return 'CARACAS_OESTE';
+            }
             return 'CARACAS_ESTE';
         }
 
@@ -3264,8 +3268,27 @@
 
             gvizResponded = false;
 
-            // MÉTODO PRIMARIO DIRECTO SOBRE LA HOJA DE GOOGLE SHEETS (SIN FILTROS VISUALES NI APPSCRIPT INTERMEDIO)
-            // Usamos tq=select * para traer todas las filas reales de la hoja ignorando filtros activos en la vista
+            // MÉTODO 1: WebApp de Google Apps Script vía JSONP (exactamente igual que el código original que sí funcionaba)
+            if (FORM_APPSCRIPT_WEBAPP_URL) {
+                window.appsScriptFormCallback = function(rows) {
+                    if (Array.isArray(rows) && rows.length > 0) {
+                        gvizResponded = true;
+                        procesarFilasPlanas(rows);
+                    }
+                };
+                const oldAppScript = document.getElementById('appscript-form-tickets-script');
+                if (oldAppScript) oldAppScript.remove();
+                const sep = FORM_APPSCRIPT_WEBAPP_URL.includes('?') ? '&' : '?';
+                const appScriptTag = document.createElement('script');
+                appScriptTag.id = 'appscript-form-tickets-script';
+                appScriptTag.src = `${FORM_APPSCRIPT_WEBAPP_URL}${sep}callback=appsScriptFormCallback&_nocache=${Date.now()}`;
+                appScriptTag.onerror = function() {
+                    console.warn("AppsScript JSONP falló, intentando GViz...");
+                };
+                document.body.appendChild(appScriptTag);
+            }
+
+            // MÉTODO 2: Google Visualization JSONP
             const query = encodeURIComponent("select *");
             const jsonpUrl = `https://docs.google.com/spreadsheets/d/${FORM_SPREADSHEET_ID}/gviz/tq?tq=${query}&tqx=responseHandler:procesarGVizFormTickets&gid=${FORM_SHEET_GID}&headers=1&_nocache=${Date.now()}`;
             
@@ -3276,7 +3299,7 @@
             script.id = 'gviz-form-tickets-script';
             script.src = jsonpUrl;
             script.onerror = function() {
-                intentarFallbackCSV();
+                if (!gvizResponded) intentarFallbackCSV();
             };
             document.body.appendChild(script);
 
@@ -3284,7 +3307,7 @@
                 if (!gvizResponded) {
                     intentarFallbackCSV();
                 }
-            }, 3500);
+            }, 4000);
 
             if (!intervalFormSync) {
                 intervalFormSync = setInterval(() => {
@@ -3293,6 +3316,7 @@
             }
         }
 
+        // MÉTODO 3: Descarga CSV directa de Google Sheets
         async function intentarFallbackCSV() {
             const refreshIcon = document.getElementById('form-refresh-icon');
             const badge = document.getElementById('badge-sheet-status');
@@ -3305,7 +3329,7 @@
                         const rows = parseCSVRows(text);
                         if (rows.length > 1) {
                             gvizResponded = true;
-                            procesarFilasPlanas(rows);
+                            procesarFilasPlanas(rows.slice(1));
                             return;
                         }
                     }
@@ -3343,6 +3367,7 @@
         }
 
         window.procesarGVizFormTickets = function(json) {
+            if (gvizResponded) return;
             gvizResponded = true;
             procesarDatosSheets(json);
         };
@@ -3398,53 +3423,37 @@
             return null;
         }
 
-        function detectarIndicesColumnas(headers) {
-            let idx = { fecha: 0, tienda: 1, categoria: 4, region: 7, estatus: 8 };
-            if (!Array.isArray(headers)) return idx;
-            headers.forEach((h, i) => {
-                const label = (h || '').toString().toLowerCase().trim();
-                if (label.includes('marca') || label.includes('fecha')) idx.fecha = i;
-                else if (label.includes('tienda') || label.includes('farmacia')) idx.tienda = i;
-                else if (label.includes('especialidad') || label.includes('categor') || label.includes('servicio')) idx.categoria = i;
-                else if (label.includes('region') || label.includes('región') || label.includes('zona')) idx.region = i;
-                else if (label.includes('estatus') || label.includes('estado') || label.includes('resuelto')) idx.estatus = i;
-            });
-            return idx;
-        }
-
-        function procesarFilasPlanas(allRows) {
+        function procesarFilasPlanas(rowsArray) {
             const refreshIcon = document.getElementById('form-refresh-icon');
             if (refreshIcon) refreshIcon.classList.remove('animate-spin');
             const badge = document.getElementById('badge-sheet-status');
 
-            const colIdx = detectarIndicesColumnas(allRows[0]);
-            const dataRows = allRows.slice(1);
-
             let parsed = [];
-            dataRows.forEach(cols => {
+            rowsArray.forEach(cols => {
                 if (!cols || cols.length < 2) return;
-                const fechaObj = parsearFechaGoogleSheet({ f: cols[colIdx.fecha], v: cols[colIdx.fecha] });
-                const tienda = (cols[colIdx.tienda] || '').trim();
+                const fechaObj = parsearFechaGoogleSheet({ f: cols[0], v: cols[0] });
+                const tienda = (cols[1] || '').trim();
                 if (!fechaObj || !tienda || tienda.toLowerCase().includes('seleccione')) return;
                 if (fechaObj.anio !== 2026 || fechaObj.mes < MES_FILTRO_INICIAL) return;
 
-                let cat = (cols[colIdx.categoria] || 'Infraestructura General').trim();
-                let regionRaw = (cols[colIdx.region] || '').trim();
-                let estatusRaw = (cols[colIdx.estatus] || '').trim();
+                let cat = (cols[4] || 'Infraestructura General').trim();
+                let regionRaw = (cols[7] || '').trim();
+                let estatusRaw = (cols[8] || '').trim();
 
-                // Búsqueda de respaldo por contenido si alguna columna cambió de índice
                 if (!regionRaw || !/^(occidente|oriente|caracas|capital)/i.test(regionRaw)) {
                     for (let c = 0; c < cols.length; c++) {
-                        if (/^(occidente|oriente|caracas este|caracas oeste|capital)$/i.test((cols[c] || '').trim())) {
-                            regionRaw = cols[c].trim();
+                        let cellVal = (cols[c] || '').toString().trim();
+                        if (/^(occidente|oriente|caracas este|caracas oeste|capital)$/i.test(cellVal)) {
+                            regionRaw = cellVal;
                             break;
                         }
                     }
                 }
                 if (!estatusRaw || !/^(asignado|en progr|procura|pago|resuelto|cancelado)/i.test(estatusRaw)) {
                     for (let c = 0; c < cols.length; c++) {
-                        if (/^(asignado|en progr|procura|pago|resuelto|cancelado)/i.test((cols[c] || '').trim())) {
-                            estatusRaw = cols[c].trim();
+                        let cellVal = (cols[c] || '').toString().trim();
+                        if (/^(asignado|en progr|procura|pago|resuelto|cancelado)/i.test(cellVal)) {
+                            estatusRaw = cellVal;
                             break;
                         }
                     }
@@ -3501,41 +3510,29 @@
             }
 
             try {
-                // Detectar dinámicamente índices de columnas usando json.table.cols (A=0, B=1, D=3, F=5, H=7, I=8...)
-                const colHeaders = (json.table.cols || []).map(c => c.label || c.id || '');
-                const colIdx = detectarIndicesColumnas(colHeaders);
-
                 let parsed = [];
                 json.table.rows.forEach(r => {
                     if (!r || !r.c) return;
                     const getVal = (idx) => (r.c[idx] ? (r.c[idx].f || r.c[idx].v || '').toString().trim() : '');
 
-                    const fechaObj = parsearFechaGoogleSheet(r.c[colIdx.fecha] || r.c[0]);
-                    const tienda = getVal(colIdx.tienda) || getVal(1);
+                    const fechaObj = parsearFechaGoogleSheet(r.c[0]);
+                    const tienda = getVal(1);
                     if (!fechaObj || !tienda || tienda.toLowerCase().includes('seleccione la tienda')) return;
 
                     if (fechaObj.anio !== 2026 || fechaObj.mes < MES_FILTRO_INICIAL) return;
 
-                    let cat = getVal(colIdx.categoria) || getVal(4) || 'Infraestructura General';
-                    let regionRaw = getVal(colIdx.region) || getVal(7);
-                    let estatusRaw = getVal(colIdx.estatus) || getVal(8);
+                    let cat = getVal(4) || 'Infraestructura General';
+                    let regionRaw = getVal(7);
+                    let estatusRaw = getVal(8);
 
-                    // Escaneo de columnas para garantizar que Caracas Este / Caracas Oeste / Occidente / Oriente y Estatus se lean exactos
-                    if (!regionRaw || !/^(occidente|oriente|caracas|capital)/i.test(regionRaw)) {
-                        for (let c = 0; c < r.c.length; c++) {
-                            let cellVal = getVal(c);
-                            if (/^(occidente|oriente|caracas este|caracas oeste|capital)$/i.test(cellVal)) {
+                    if (!regionRaw || !estatusRaw) {
+                        for (let colIdx = 0; colIdx < r.c.length; colIdx++) {
+                            let cellVal = getVal(colIdx);
+                            if (!regionRaw && /^(occidente|oriente|caracas este|caracas oeste|capital)$/i.test(cellVal)) {
                                 regionRaw = cellVal;
-                                break;
                             }
-                        }
-                    }
-                    if (!estatusRaw || !/^(asignado|en progr|procura|pago|resuelto|cancelado)/i.test(estatusRaw)) {
-                        for (let c = 0; c < r.c.length; c++) {
-                            let cellVal = getVal(c);
-                            if (/^(asignado|en progr|procura|pago|resuelto|cancelado)/i.test(cellVal)) {
+                            if (!estatusRaw && /^(asignado|en progr|procura|pago|resuelto|cancelado)/i.test(cellVal)) {
                                 estatusRaw = cellVal;
-                                break;
                             }
                         }
                     }
@@ -3590,16 +3587,16 @@
                 if (ticketsMes.length > 0) {
                     REGIONES.forEach(reg => {
                         const regTickets = ticketsMes.filter(t => t.region === reg);
-                        const resPagoCount = regTickets.filter(t => ['RESUELTO', 'PAGO'].includes(t.estatus)).length;
+                        const atCount = regTickets.filter(t => ['RESUELTO', 'PAGO'].includes(t.estatus)).length;
                         const cancCount = regTickets.filter(t => t.estatus === 'CANCELADO').length;
                         appData[reg][mIdx] = {
                             sol: regTickets.length,
-                            at: resPagoCount,
+                            at: atCount,
                             canc: cancCount
                         };
                         cierreData[reg][mIdx] = {
                             sol: regTickets.length,
-                            at: resPagoCount + cancCount,
+                            at: atCount + cancCount,
                             canc: cancCount
                         };
                     });
@@ -3690,7 +3687,6 @@
             }
 
             const totalSol = filtered.length;
-            // Contabilizamos RESUELTO + PAGO + CANCELADO como casos atendidos
             const atCount = filtered.filter(t => esTicketAtendido(t.estatus)).length;
             const pendCount = totalSol - atCount;
             const sla = totalSol > 0 ? ((atCount / totalSol) * 100).toFixed(1) : '0.0';
@@ -3728,23 +3724,14 @@
             const subSolEl = document.getElementById('kpi-form-sol-sub');
             if (subSolEl) subSolEl.innerHTML = `Cap: <b>${regCounts.Capital}</b> | Occ: <b>${regCounts.Occidente}</b> | Ori: <b>${regCounts.Oriente}</b>`;
 
-            // 1. Demanda Mensual (Ene-Oct Fijos + Nov+ Google Sheet con Resueltos+Cancelados)
             renderFormGrowth();
-            // 5. Resumen de casos atendidos por coordinador (Caracas Este = Pablo Rocha, Caracas Oeste = Alejandro Villegas, Oriente = Carlos Diaz, Occidente = José Medina)
             renderFormCoordinadores(filtered);
-            // Top 10 Tiendas
             renderFormTopStores(filtered);
-            // 2. Categoría de Servicio con formato legible sin cortes
             renderFormCategories(filtered);
-            // Tipo de trabajo
             renderFormWorkType(filtered);
-            // Distribución de estatus
             renderFormStatus(filtered);
-            // 4. Estado de Backlog y Casos Pendientes (Calculado de Meses Previos)
             renderFormBacklogCards();
-            // 3. Desglose Regional Histórico al Cierre de Mes (Fijo Ene-Oct + Nov+ Google Sheet)
             renderFormRegionalCierre();
-            // 6. Tabla adicional: Desglose Global por Regiones & Resumen de Backlog
             renderFormRegionalGlobalSummary(filtered);
 
             lucide.createIcons();
@@ -4196,7 +4183,7 @@
             }, 50);
         }
 
-        // 6. TABLA ADICIONAL: DESGLOSE GLOBAL POR REGIONES & RESUMEN DE BACKLOG (TARJETAS CLARAS POR REGIÓN)
+        // 6. TABLA ADICIONAL: DESGLOSE GLOBAL POR REGIONES & RESUMEN DE BACKLOG
         function renderFormRegionalGlobalSummary(data) {
             const container = document.getElementById('form-regional-global-summary-container');
             if (!container) return;
